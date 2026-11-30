@@ -1,3 +1,5 @@
+<%@ page contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="jakarta.tags.core" %>
 <c:set var="contextPath" value="${pageContext.request.contextPath}"/>
 
 <div class="card shadow-sm mb-3">
@@ -15,17 +17,8 @@
 
         <p class="card-text" style="white-space: pre-wrap;"><c:out value="${card.text}"/></p>
 
-        <c:if test="${not empty card.photos}">
-            <div class="card mt-3">
-                <div class="card-body d-flex flex-wrap gap-2">
-                    <c:forEach var="photo" items="${card.photos}">
-                        <img src="${contextPath}/post-images/${photo.filePath}"
-                             alt="Фотография к публикации" class="rounded"
-                             style="max-width: 200px; max-height: 200px;">
-                    </c:forEach>
-                </div>
-            </div>
-        </c:if>
+        <c:set var="images" value="${card.photos}" scope="page"/>
+        <%@ include file="/WEB-IN/views/common/photo-input.jspf" %>
 
         <c:set var="postId" value="${card.postId}" scope="request"/>
         <c:set var="countLike" value="${card.likeCount}" scope="request"/>
