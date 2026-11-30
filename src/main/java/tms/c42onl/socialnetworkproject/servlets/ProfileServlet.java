@@ -12,6 +12,9 @@ import tms.c42onl.socialnetworkproject.models.PublicUser;
 import tms.c42onl.socialnetworkproject.services.UserService;
 import tms.c42onl.socialnetworkproject.storages.JbdcUserStorage;
 import tms.c42onl.socialnetworkproject.storages.UserStorage;
+import tms.c42onl.socialnetworkproject.service.PostCardService;
+import tms.c42onl.socialnetworkproject.services.PostFeedService;
+import tms.c42onl.socialnetworkproject.storages.JdbcPostCardStorage;
 
 import java.io.IOException;
 
@@ -19,6 +22,7 @@ import java.io.IOException;
 public class ProfileServlet extends HttpServlet {
 
     private UserService userService;
+    private PostCardService postCardService;
 
     @Override
     public void init() throws ServletException {
@@ -33,6 +37,18 @@ public class ProfileServlet extends HttpServlet {
 
         UserStorage userStorage = new JbdcUserStorage(jdbcManager);
         this.userService = new UserService(userStorage);
+
+        PostFeedService feedService =
+                (PostFeedService) getServletContext().getAttribute("postFeedService");
+
+        if (feedService == null) {
+            throw new ServletException("Не настроена загрузка публикаций профиля");
+        }
+
+        this.postCardService = new PostCardService(
+                new JdbcPostCardStorage(jdbcManager),
+                feedService
+        );
     }
 
     @Override
@@ -76,6 +92,7 @@ public class ProfileServlet extends HttpServlet {
             return;
         }
         request.setAttribute("profile", profile);
+        request.setAttribute("posts", postCardService.getAuthorPosts(profile.getId()));
         request.getRequestDispatcher("/WEB-IN/views/profile.jsp")
                 .forward(request, response);
     }

@@ -7,4 +7,5 @@ import java.util.List;
 public interface PostFeedService {
 
     List<PostCard> getFeed();
+    List<PostCard> enrichCards(List<PostCard> cards);
 }

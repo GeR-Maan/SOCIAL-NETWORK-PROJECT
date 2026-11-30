@@ -32,7 +32,18 @@
 
                 <div class="card-body">
                     <p class="text-muted mb-0">
-                        Здесь будут отображаться публикации пользователя.
+                        <c:choose>
+                        <c:when test="${empty posts}">
+                    <p class="text-muted mb-0">У пользователя пока нет публикаций.</p>
+                    </c:when>
+                    <c:otherwise>
+                        <c:forEach var="post" items="${posts}">
+                            <c:set var="card" value="${post}" scope="request" />
+                            <jsp:include page="/WEB-INF/views/fragments/postCard.jsp" />
+                        </c:forEach>
+                        <c:remove var="card" scope="request" />
+                    </c:otherwise>
+                    </c:choose>
                     </p>
                 </div>
             </div>

@@ -33,9 +33,12 @@ public class DefaultPostFeedService implements PostFeedService {
 
     @Override
     public List<PostCard> getFeed() {
-        List<PostCard> feed = storage.findFeed();
+        return enrichCards(storage.findFeed());
+    }
 
-        return feed.stream().map(card -> {
+    @Override
+    public List<PostCard> enrichCards(List<PostCard> cards) {
+        return cards.stream().map(card -> {
             List<PostImage> photos = jdbcManager.executeWithResult(
                     connection -> imageStorage.findByPostId(connection, card.getPostId()));
 
