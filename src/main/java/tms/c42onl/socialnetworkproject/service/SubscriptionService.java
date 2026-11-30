@@ -1,10 +1,9 @@
 package tms.c42onl.socialnetworkproject.service;
 
-import tms.c42onl.socialnetworkproject.model.Subscription;
-import tms.c42onl.socialnetworkproject.model.User;
-import tms.c42onl.socialnetworkproject.storage.SubscriptionStorage;
+import tms.c42onl.socialnetworkproject.models.Subscription;
+import tms.c42onl.socialnetworkproject.models.User;
+import tms.c42onl.socialnetworkproject.storages.SubscriptionStorage;
 
-import java.awt.*;
 import java.util.List;
 
 public class SubscriptionService {
