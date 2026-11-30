@@ -12,8 +12,10 @@ import tms.c42onl.socialnetworkproject.storages.JdbcCommentStorage;
 import tms.c42onl.socialnetworkproject.services.CommentService;
 import tms.c42onl.socialnetworkproject.services.DefaultPostFeedService;
 import tms.c42onl.socialnetworkproject.services.PostFeedService;
+import tms.c42onl.socialnetworkproject.services.SubscriptionFeedService;
 import tms.c42onl.socialnetworkproject.storages.JdbcPostFeedStorage;
 import tms.c42onl.socialnetworkproject.storages.JdbcPostImageStorage;
+import tms.c42onl.socialnetworkproject.storages.JdbcSubscriptionFeedStorage;
 import tms.c42onl.socialnetworkproject.storages.JdbcSubscriptionStorage;
 import tms.c42onl.socialnetworkproject.storages.PostFeedStorage;
 import tms.c42onl.socialnetworkproject.storages.ReactionStorage;
@@ -59,6 +61,11 @@ public class ServletContextListener implements jakarta.servlet.ServletContextLis
 
         SubscriptionService subscriptionService = new SubscriptionService(new JdbcSubscriptionStorage(jdbcManager));
         sce.getServletContext().setAttribute("subscriptionService", subscriptionService);
+
+        SubscriptionFeedService subscriptionFeedService = new SubscriptionFeedService(
+                new JdbcSubscriptionFeedStorage(jdbcManager), feedService
+        );
+        sce.getServletContext().setAttribute("subscriptionFeedService", subscriptionFeedService);
     }
 
     @Override
@@ -69,5 +76,6 @@ public class ServletContextListener implements jakarta.servlet.ServletContextLis
         sce.getServletContext().removeAttribute("reactionService");
         sce.getServletContext().removeAttribute("postFeedService");
         sce.getServletContext().removeAttribute("subscriptionService");
+        sce.getServletContext().removeAttribute("subscriptionFeedService");
     }
 }
