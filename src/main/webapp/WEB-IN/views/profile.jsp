@@ -48,18 +48,7 @@
                 </div>
             </div>
 
-            <!-- Подписчики пользователя -->
-            <div class="card mb-4" id="profile-followers">
-                <div class="card-header">
-                    <h3 class="h5 mb-0">Подписчики</h3>
-                </div>
-
-                <div class="card-body">
-                    <p class="text-muted mb-0">
-                        Здесь будет отображаться информация о подписчиках.
-                    </p>
-                </div>
-            </div>
+            <jsp:include page="/WEB-INF/views/fragments/subscription-button.jsp" />
 
         </div>
     </div>

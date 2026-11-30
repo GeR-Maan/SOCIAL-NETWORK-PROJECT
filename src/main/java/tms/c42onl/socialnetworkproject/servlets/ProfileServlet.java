@@ -9,20 +9,24 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import tms.c42onl.socialnetworkproject.config.JDBCManager;
 import tms.c42onl.socialnetworkproject.models.PublicUser;
+import tms.c42onl.socialnetworkproject.models.User;
 import tms.c42onl.socialnetworkproject.services.UserService;
 import tms.c42onl.socialnetworkproject.storages.JbdcUserStorage;
 import tms.c42onl.socialnetworkproject.storages.UserStorage;
 import tms.c42onl.socialnetworkproject.service.PostCardService;
+import tms.c42onl.socialnetworkproject.service.SubscriptionService;
 import tms.c42onl.socialnetworkproject.services.PostFeedService;
 import tms.c42onl.socialnetworkproject.storages.JdbcPostCardStorage;
 
 import java.io.IOException;
+import java.util.List;
 
 @WebServlet({"/profile", "/profile/me"})
 public class ProfileServlet extends HttpServlet {
 
     private UserService userService;
     private PostCardService postCardService;
+    private SubscriptionService subscriptionService;
 
     @Override
     public void init() throws ServletException {
@@ -49,17 +53,20 @@ public class ProfileServlet extends HttpServlet {
                 new JdbcPostCardStorage(jdbcManager),
                 feedService
         );
+
+        this.subscriptionService = (SubscriptionService) getServletContext().getAttribute("subscriptionService");
+        if (subscriptionService == null) {
+            throw new ServletException("Не настроена загрузка подписок");
+        }
     }
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response)
             throws ServletException, IOException {
         Long userId;
+        PublicUser currentUser = (PublicUser) request.getAttribute("currentUser");
 
         if ("/profile/me".equals(request.getServletPath())) {
-
-            PublicUser currentUser = (PublicUser) request.getAttribute("currentUser");
-
             if (currentUser == null) {
                 response.sendRedirect(request.getContextPath() + "/login");
                 return;
@@ -93,6 +100,12 @@ public class ProfileServlet extends HttpServlet {
         }
         request.setAttribute("profile", profile);
         request.setAttribute("posts", postCardService.getAuthorPosts(profile.getId()));
+        List<User> subscribers = subscriptionService.getSubscribers(profile.getId());
+        request.setAttribute("subscribers", subscribers);
+        request.setAttribute("countSubscribers", subscribers.size());
+        request.setAttribute("isSubscribed", currentUser != null
+                && !currentUser.getId().equals(profile.getId())
+                && subscriptionService.isSubscribed(currentUser.getId(), profile.getId()));
         request.getRequestDispatcher("/WEB-IN/views/profile.jsp")
                 .forward(request, response);
     }
