@@ -1,3 +1,4 @@
+
 package tms.c42onl.socialnetworkproject.servlets;
 
 import jakarta.servlet.ServletException;
@@ -5,45 +6,94 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import tms.c42onl.socialnetworkproject.models.PostCard;
-import tms.c42onl.socialnetworkproject.models.User;
+
+import tms.c42onl.socialnetworkproject.config.JDBCManager;
+import tms.c42onl.socialnetworkproject.models.PublicUser;
+import tms.c42onl.socialnetworkproject.services.UserService;
+import tms.c42onl.socialnetworkproject.storages.JbdcUserStorage;
+import tms.c42onl.socialnetworkproject.storages.UserStorage;
 import tms.c42onl.socialnetworkproject.service.PostCardService;
+import tms.c42onl.socialnetworkproject.services.PostFeedService;
 import tms.c42onl.socialnetworkproject.storages.JdbcPostCardStorage;
 
 import java.io.IOException;
-import java.util.List;
 
-@WebServlet("/profile")
+@WebServlet({"/profile", "/profile/me"})
 public class ProfileServlet extends HttpServlet {
 
+    private UserService userService;
     private PostCardService postCardService;
 
+    @Override
     public void init() throws ServletException {
-        // заглушка до ConnectionProvider
-        this.postCardService = new PostCardService(authorId -> List.of());
+        super.init();
+
+        JDBCManager jdbcManager =
+                (JDBCManager) getServletContext().getAttribute("connection");
+
+        if (jdbcManager == null) {
+            throw new ServletException("JDBCManager не найден в ServletContext");
+        }
+
+        UserStorage userStorage = new JbdcUserStorage(jdbcManager);
+        this.userService = new UserService(userStorage);
+
+        PostFeedService feedService =
+                (PostFeedService) getServletContext().getAttribute("postFeedService");
+
+        if (feedService == null) {
+            throw new ServletException("Не настроена загрузка публикаций профиля");
+        }
+
+        this.postCardService = new PostCardService(
+                new JdbcPostCardStorage(jdbcManager),
+                feedService
+        );
     }
 
     @Override
-    protected void doGet(HttpServletRequest req, HttpServletResponse resp) throws ServletException, IOException {
-        String username = req.getParameter("username");
-        if (username == null || username.isBlank()){
-            resp.sendError(400, "Parameter 'username' is required");
-            return;
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws ServletException, IOException {
+        Long userId;
+
+        if ("/profile/me".equals(request.getServletPath())) {
+
+            PublicUser currentUser = (PublicUser) request.getAttribute("currentUser");
+
+            if (currentUser == null) {
+                response.sendRedirect(request.getContextPath() + "/login");
+                return;
+            }
+            userId = currentUser.getId();
+        } else {
+            String idParameter = request.getParameter("id");
+
+            if (idParameter == null || idParameter.isBlank()) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Не указан ID пользователя");
+                return;
+            }
+            try {
+                userId = Long.parseLong(idParameter);
+            } catch (NumberFormatException e) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "Некорректный ID пользователя");
+                return;
+            }
+            if (userId <= 0) {
+                response.sendError(HttpServletResponse.SC_BAD_REQUEST, "ID пользователя должен быть положительным");
+                return;
+            }
         }
 
-        // заглушка под UserStorage раскомментировать строки ниже
-        // User user = userService.findByUsername(username);
-        // if (user == null) { resp.sendError(404); return; }
+        PublicUser profile = userService.getPublicUserById(userId);
 
-        User user = new User();
-        user.setId(1);
-        user.setUsername(username);
-        user.setDisplayName(username);
-
-        List<PostCard> posts = postCardService.getAuthorPosts(user.getId());
-
-        req.setAttribute("user", user);
-        req.setAttribute("posts", posts);
-        req.getRequestDispatcher("/pages/profile.jsp").forward(req, resp);
+        if (profile == null) {
+            response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND, "Пользователь не найден");
+            return;
+        }
+        request.setAttribute("profile", profile);
+        request.setAttribute("posts", postCardService.getAuthorPosts(profile.getId()));
+        request.getRequestDispatcher("/WEB-IN/views/profile.jsp")
+                .forward(request, response);
     }
 }

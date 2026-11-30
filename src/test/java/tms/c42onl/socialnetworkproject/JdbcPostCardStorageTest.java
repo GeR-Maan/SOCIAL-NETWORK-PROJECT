@@ -4,9 +4,9 @@ import org.h2.jdbcx.JdbcDataSource;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import tms.c42onl.socialnetworkproject.execptions.execptionTranslator.PostgresSqlExceptionTranslator;
-import tms.c42onl.socialnetworkproject.execptions.execptionTranslator.SqlExceptionTranslator;
-import tms.c42onl.socialnetworkproject.shared.jdbc.ConnectionProvider;
+import tms.c42onl.socialnetworkproject.config.ConnectionProvider;
+import tms.c42onl.socialnetworkproject.config.DatabaseConfig;
+import tms.c42onl.socialnetworkproject.config.JDBCManager;
 import tms.c42onl.socialnetworkproject.storages.JdbcPostCardStorage;
 import tms.c42onl.socialnetworkproject.storages.PostCardRow;
 
@@ -33,8 +33,8 @@ class JdbcPostCardStorageTest {
             s.execute("""
                 CREATE TABLE users (
                     id BIGINT PRIMARY KEY,
-                    display_name VARCHAR(255),
-                    avatar_url VARCHAR(500)
+                    first_name VARCHAR(100),
+                    last_name VARCHAR(100)
                 )
                 """);
             s.execute("""
@@ -107,18 +107,17 @@ class JdbcPostCardStorageTest {
     }
 
     private JdbcPostCardStorage newStorage() {
-        ConnectionProvider cp = dataSource::getConnection;
-        SqlExceptionTranslator tr = new PostgresSqlExceptionTranslator();
-        return new JdbcPostCardStorage(cp, tr);
+        DatabaseConfig config = new DatabaseConfig(dataSource.getURL(), dataSource.getUser(), "");
+        return new JdbcPostCardStorage(new JDBCManager(new ConnectionProvider(config)));
     }
 
-    private void insertUser(long id, String displayName, String avatarUrl) throws SQLException {
+    private void insertUser(long id, String firstName, String lastName) throws SQLException {
         try (Connection c = dataSource.getConnection();
              PreparedStatement ps = c.prepareStatement(
-                     "INSERT INTO users (id, display_name, avatar_url) VALUES (?, ?, ?)")) {
+                     "INSERT INTO users (id, first_name, last_name) VALUES (?, ?, ?)")) {
             ps.setLong(1, id);
-            ps.setString(2, displayName);
-            ps.setString(3, avatarUrl);
+            ps.setString(2, firstName);
+            ps.setString(3, lastName);
             ps.executeUpdate();
         }
     }
