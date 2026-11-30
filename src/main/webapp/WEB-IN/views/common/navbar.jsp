@@ -25,6 +25,12 @@
                     </a>
                 </li>
 
+                <li class="nav-item">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/users/search">
+                        Поиск пользователей
+                    </a>
+                </li>
+
                 <c:if test="${not empty currentUser}">
                     <li class="nav-item">
                         <a class="nav-link"
@@ -62,7 +68,7 @@
 
                         <li class="nav-item">
                             <a class="nav-link"
-                               href="${pageContext.request.contextPath}/register">
+                               href="${pageContext.request.contextPath}/reg">
                                 Регистрация
                             </a>
                         </li>

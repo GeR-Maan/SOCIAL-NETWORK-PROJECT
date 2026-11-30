@@ -58,4 +58,3 @@ public class JdbcUserSearchStorage implements UserSearchStorage {
         return results;
     }
 }
-

@@ -9,6 +9,8 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
 <body>
+<jsp:include page="/WEB-IN/views/common/navbar.jsp" />
+
 <div class="container mt-5">
     <h2>Поиск пользователей</h2>
 
@@ -32,12 +34,13 @@
                 <div class="list-group">
                     <c:forEach var="user" items="${users}">
                         <div class="list-group-item">
-                            <strong><c:out value="${user.login}"/></strong>
+                            <a class="fw-semibold" href="${pageContext.request.contextPath}/profile?id=${user.id}">
+                                <c:out value="${user.login}"/>
+                            </a>
                             <div>
                                 <c:out value="${user.firstName}"/>
                                 <c:out value="${user.lastName}"/>
                             </div>
-                                <%-- Ссылку на профиль. --%>
                         </div>
                     </c:forEach>
                 </div>
