@@ -19,8 +19,7 @@
             <ul class="navbar-nav me-auto">
 
                 <li class="nav-item">
-                    <a class="nav-link"
-                       href="${pageContext.request.contextPath}/posts">
+                    <a class="nav-link" href="${pageContext.request.contextPath}/home">
                         Общая лента
                     </a>
                 </li>
