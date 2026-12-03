@@ -1,12 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="jakarta.tags.core" %>
-<html>
-    <head>
-        <title>Registration</title>
-        <link href="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/css/bootstrap.min.css" rel="stylesheet"
-        integrity="sha384-B/GM4XqrwHnWXNOWMbloTmrYXZg10cakYGmpfsR/bbzQ6JAJI4ihuyADKLnBgrCe" crossorigin="anonymous">
-    </head>
-    <body>
+<jsp:include page="/WEB-IN/views/common/header.jsp" />
+<jsp:include page="/WEB-IN/views/common/navbar.jsp" />
+
         <div class="container d-flex justify-content-center align-items-center min-vh-100">
             <div class="card bg-white shadow-sm p-4" style="max-width: 420px; width: 100%;">
                 <h4 class="text-center mb-4">Регистрация</h4>
@@ -75,7 +71,4 @@
             </div>
         </div>
 
-        <script type="module" src="https://cdn.jsdelivr.net/npm/bootstrap@6.0.0-alpha.1/dist/js/bootstrap.bundle.min.js"
-        integrity="sha384-1a/pXj49ZQ1aHEmrJ+gMw1otqoVsYwlEnlD8mIfY2TV03r20Y0CN7uqx1tQogjPL" crossorigin="anonymous"></script>
-    </body>
-</html>
+<jsp:include page="/WEB-IN/views/common/footer.jsp" />
